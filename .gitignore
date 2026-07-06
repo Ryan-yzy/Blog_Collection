@@ -9,4 +9,8 @@ data/extracted_text/
 outputs/*.csv
 outputs/*.json
 outputs/*.md
+outputs/*.html
+outputs/*.pdf
 !outputs/.gitkeep
+
+tmp/
