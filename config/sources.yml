@@ -1,0 +1,68 @@
+# Sources are intentionally declarative so Codex can update/add sources without touching core logic.
+# type:
+#   rss       - parse feed_url using feedparser
+#   html_list - fetch list_url, collect candidate article links, then extract full pages
+# quality:
+#   A official standards / specs; B vendor official; C trade media; D independent analyst/blog
+sources:
+  - id: ericsson_blog
+    name: Ericsson Blog
+    type: html_list
+    quality: B
+    list_url: https://www.ericsson.com/en/blog
+    base_url: https://www.ericsson.com
+    include_url_patterns:
+      - /en/blog/
+    keywords:
+      - 6G
+      - 3GPP
+      - RAN
+      - O-RAN
+      - spectrum sharing
+      - waveform
+      - standardization
+      - Release 21
+      - MRSS
+      - ISAC
+
+  - id: lightreading_6g
+    name: Light Reading - 6G
+    type: html_list
+    quality: C
+    list_url: https://www.lightreading.com/wireless/6g
+    base_url: https://www.lightreading.com
+    include_url_patterns:
+      - /6g/
+      - /wireless/
+      - /5g/
+    keywords:
+      - 6G
+      - 3GPP
+      - Release 21
+      - Ericsson
+      - Qualcomm
+      - Nokia
+      - Samsung
+      - O-RAN
+      - spectrum
+      - AI-RAN
+      - NTN
+      - Open RAN
+
+  - id: sixg_futures
+    name: 6G Futures
+    type: rss
+    quality: D
+    feed_url: https://6gfutures.substack.com/feed
+    base_url: https://6gfutures.substack.com
+    keywords:
+      - 6G
+      - 3GPP
+      - RAN
+      - SA
+      - CT
+      - Release 21
+      - spectrum
+      - migration
+      - O-RAN
+      - standardization
