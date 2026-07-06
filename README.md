@@ -17,7 +17,7 @@ pip install -r requirements.txt
 
 python src/collector.py collect
 python src/collector.py enrich --limit 20
-python src/collector.py summarize --limit 20   # 需要 OPENAI_API_KEY
+python src/collector.py summarize --limit 20   # 无 OPENAI_API_KEY 时使用本地抽取式摘要
 python src/collector.py weekly --days 7
 python src/collector.py export
 ```
@@ -27,6 +27,8 @@ python src/collector.py export
 ```bash
 OPENAI_API_KEY=sk-... python src/collector.py run-all --days 7 --limit 30
 ```
+
+没有 `OPENAI_API_KEY` 时，工具不会失败退出，会对已抽取正文生成“本地抽取式摘要，未经过 LLM 精炼”。配置了 `OPENAI_API_KEY` 时，`summarize` 会调用模型生成中文摘要。
 
 ## 配置来源
 
@@ -46,6 +48,23 @@ OPENAI_API_KEY=sk-... python src/collector.py run-all --days 7 --limit 30
 - `outputs/items_YYYYMMDD.csv`：文章索引
 - `outputs/weekly_items_YYYYMMDD.json`：本周结构化数据
 - `data/intel.db`：SQLite 数据库
+- `data/raw_html/{item_id}.html`：enrich 阶段保存的原始 HTML
+- `data/extracted_text/{item_id}.txt`：抽取后的正文
+
+数据库会记录 `extractor`、`content_len`、`extract_confidence`、`failure_reason` 等字段，便于判断失败发生在抓取、正文抽取还是摘要阶段。
+
+## 正文抽取
+
+`src/extractors.py` 提供 Ericsson Blog、Light Reading、Substack 的域名专用解析器，并按以下顺序降级：
+
+1. 域名专用解析器；
+2. `trafilatura`；
+3. `readability-lxml`；
+4. BeautifulSoup 的 `article/main` fallback。
+
+解析器会清理 cookie、subscribe、advertisement、related articles 等噪声。检测到 paywall、login required 或 JavaScript/Cloudflare challenge 时，不会尝试绕过，只会在 `failure_reason` 中标记原因。
+
+Light Reading 如需合法会话 Cookie，可通过环境变量 `LIGHTREADING_COOKIE` 提供；工具只用于请求，不会输出 Cookie。
 
 ## GitHub Actions
 
