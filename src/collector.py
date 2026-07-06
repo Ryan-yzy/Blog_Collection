@@ -134,22 +134,27 @@ def collect_html_list(source: dict[str, Any]) -> list[Candidate]:
     seen: set[str] = set()
     out: list[Candidate] = []
     include_patterns = source.get("include_url_patterns", [])
+    exclude_patterns = source.get("exclude_url_patterns", [])
     for a in soup.find_all("a", href=True):
         href = a.get("href", "")
         url = canonical_url(urljoin(source.get("base_url", source["list_url"]), href))
-        if url in seen:
-            continue
-        seen.add(url)
         parsed = urlparse(url)
         if source.get("base_url") and urlparse(source["base_url"]).netloc not in parsed.netloc:
             continue
+        if url == canonical_url(source["list_url"]):
+            continue
         if include_patterns and not any(p in parsed.path for p in include_patterns):
             continue
-        title = a.get_text(" ", strip=True)
+        if exclude_patterns and any(p in parsed.path for p in exclude_patterns):
+            continue
+        title = a.get_text(" ", strip=True) or (a.get("title") or "").strip()
         if len(title) < 8 or len(title) > 220:
             continue
         if not keyword_match(f"{title} {url}", source.get("keywords", [])):
             continue
+        if url in seen:
+            continue
+        seen.add(url)
         out.append(Candidate(source["id"], source["name"], source.get("quality", ""), title, url))
     return out
 

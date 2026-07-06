@@ -12,7 +12,9 @@ sources:
     list_url: https://www.ericsson.com/en/blog
     base_url: https://www.ericsson.com
     include_url_patterns:
-      - /en/blog/
+      - /en/blog/20
+    exclude_url_patterns:
+      - /en/blog/contributors/
     keywords:
       - 6G
       - 3GPP
@@ -33,8 +35,9 @@ sources:
     base_url: https://www.lightreading.com
     include_url_patterns:
       - /6g/
-      - /wireless/
       - /5g/
+    exclude_url_patterns:
+      - /wireless/
     keywords:
       - 6G
       - 3GPP
