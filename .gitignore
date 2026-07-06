@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+
+data/intel.db
+data/raw_html/
+data/extracted_text/
+
+outputs/*.csv
+outputs/*.json
+outputs/*.md
+!outputs/.gitkeep
